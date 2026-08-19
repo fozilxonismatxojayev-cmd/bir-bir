@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Zumda - Savatcha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+</head>
+<body>
+<header>
+    <div class="container navbar">
+        <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{% url 'index' %}">Bosh sahifa</a></li>
+            <li><a href="{% url 'mahsulotlar' %}">Mahsulotlar</a></li>
+            <li><a href="{% url 'blog' %}">Blog</a></li>
+            <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+            <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
+            <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
+            <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
+            <a href="{% url 'savatcha' %}" style="position: relative;">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-badge" id="cart-badge-count">0</span>
+            </a>
+            <div class="mobile-toggle" id="mobile-menu-btn"><i class="fa-solid fa-bars-staggered"></i></div>
+        </div>
+    </div>
+</header>
+<main class="page-section">
+    <div class="container">
+        <div class="section-title">
+            <h1>Savatcha</h1>
+            <p>Bu yerda tanlangan mahsulotlar oddiy ko'rinishda aks etadi</p>
+            <div class="line"></div>
+        </div>
+        <section class="cart-layout">
+            <div class="cart-list card-surface">
+                <div class="cart-head">
+                    <h2 id="cart-count-title">Mahsulotlar (2 dona)</h2>
+                    <a href="{% url 'mahsulotlar' %}" class="btn btn-outline cart-clear-btn">Xaridni davom ettirish</a>
+                </div>
+
+                <div class="cart-item" data-price="12999000">
+                    <a href="#" class="cart-item-image"><img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80" alt="iPhone 15 Pro Max"></a>
+                    <div class="cart-item-info">
+                        <span class="product-category">Smartfonlar</span>
+                        <h3><a href="#">iPhone 15 Pro Max</a></h3>
+                        <div class="cart-item-price">12 999 000 so'm</div>
+                    </div>
+                    <div class="cart-item-qty" aria-label="Miqdor boshqaruvi">
+                        <button type="button" class="qty-btn" data-action="decrease">−</button>
+                        <span class="qty-value">1</span>
+                        <button type="button" class="qty-btn" data-action="increase">+</button>
+                    </div>
+                    <div class="cart-item-subtotal">12 999 000 so'm</div>
+                    <a class="cart-remove" href="#" title="Mahsulotni olib tashlash"><i class="fa-solid fa-trash"></i></a>
+                </div>
+
+                <div class="cart-item" data-price="15499000">
+                    <a href="#" class="cart-item-image"><img src="{% static 'app/image/macbook-air.svg' %}" alt="MacBook Air M3"></a>
+                    <div class="cart-item-info">
+                        <span class="product-category">Noutbuklar</span>
+                        <h3><a href="#">MacBook Air M3 13"</a></h3>
+                        <div class="cart-item-price">15 499 000 so'm</div>
+                    </div>
+                    <div class="cart-item-qty" aria-label="Miqdor boshqaruvi">
+                        <button type="button" class="qty-btn" data-action="decrease">−</button>
+                        <span class="qty-value">1</span>
+                        <button type="button" class="qty-btn" data-action="increase">+</button>
+                    </div>
+                    <div class="cart-item-subtotal">15 499 000 so'm</div>
+                    <a class="cart-remove" href="#" title="Mahsulotni olib tashlash"><i class="fa-solid fa-trash"></i></a>
+                </div>
+            </div>
+
+            <aside class="cart-summary card-surface">
+                <h3>Buyurtma xulosasi</h3>
+                <div class="summary-row"><span>Mahsulotlar</span><strong id="cart-products-total">28 498 000 so'm</strong></div>
+                <div class="summary-row"><span>Yetkazib berish</span><strong>Bepul</strong></div>
+                <div class="summary-total"><span>Jami</span><strong id="cart-grand-total">28 498 000 so'm</strong></div>
+                <a href="{% url 'checkout' %}" class="btn btn-primary" style="width:100%;margin-top:18px;">Checkoutga o'tish</a>
+            </aside>
+        </section>
+    </div>
+</main>
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+                <p style="margin-top: 15px;">O'zbekistondagi eng tezkor va ishonchli maishiy texnika xarid qilish platformasi. Orzuingizdagi texnikani bir zumda xarid qiling!</p>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Kompaniya</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+                    <li><a href="{% url 'mahsulotlar' %}">Do'konlarimiz</a></li>
+                    <li><a href="{% url 'blog' %}">Blog va Yangiliklar</a></li>
+                    <li><a href="#">Bo'sh ish o'rinlari</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Mijozlarga</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+                    <li><a href="#">Yetkazib berish shartlari</a></li>
+                    <li><a href="#">Muddatli to'lov</a></li>
+                    <li><a href="#">Kafolat va qaytarish</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Yangiliklarga obuna</h4>
+                <p>Yangi texnikalar va chegirmalar haqida xabardor bo'ling!</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Emailingiz" required>
+                    <button type="submit"><i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 Bir Zumda MChJ. Barcha huquqlar himoyalangan.</p></div>
+    </div>
+</footer>
+<div id="toast-container" class="toast-container"></div>
+<script src="{% static 'app/js/app.js' %}"></script>
+</body>
+</html>

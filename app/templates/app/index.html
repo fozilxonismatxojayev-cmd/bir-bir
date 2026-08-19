@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Zumda - Bosh sahifa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+</head>
+<body>
+<header>
+    <div class="container navbar">
+        <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{% url 'index' %}">Bosh sahifa</a></li>
+            <li><a href="{% url 'mahsulotlar' %}">Mahsulotlar</a></li>
+            <li><a href="{% url 'blog' %}">Blog</a></li>
+            <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+            <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
+            <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
+            <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
+            <a href="{% url 'savatcha' %}" style="position: relative;">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-badge" id="cart-badge-count">0</span>
+            </a>
+            <div class="mobile-toggle" id="mobile-menu-btn"><i class="fa-solid fa-bars-staggered"></i></div>
+        </div>
+    </div>
+</header>
+
+<main class="page-section">
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Orzuingizdagi texnikani <span>bir zumda</span></h1>
+                <p>O'zbekistondagi eng tezkor va ishonchli maishiy texnika xarid qilish platformasi. Eng so'nggi modellarni arzon narxlarda toping.</p>
+                <a href="{% url 'mahsulotlar' %}" class="btn btn-primary" style="font-size:1.1rem; padding:14px 32px;">Xarid qilishni boshlang</a>
+            </div>
+            <div class="hero-image">
+                <img src="{% static 'app/image/hero-tech.svg' %}" alt="Texnologiya">
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                <h3>Tez yetkazib berish</h3>
+                <p>Butun O'zbekiston bo'ylab 1-3 kun ichida yetkazib berish</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Sifat kafolati</h3>
+                <p>Barcha mahsulotlar original va 2 yillik kafolat bilan</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                <h3>Oson qaytarish</h3>
+                <p>14 kun ichida bemalol qaytarish va almashtirish imkoniyati</p>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section style="margin-top: 80px;">
+            <div class="section-title"><h1>Trenddagi mahsulotlar</h1><p>Eng ko'p sotiladigan va yangi mahsulotlar</p><div class="line"></div></div>
+            <div class="product-grid">
+                {% if products %}
+                    {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-img">
+                            {% if product.discount_percent > 0 %}
+                            <span class="badge sale">-{{ product.discount_percent|floatformat:0 }}%</span>
+                            {% endif %}
+                            <div class="wishlist-btn"><i class="fa-regular fa-heart"></i></div>
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                            <img src="https://via.placeholder.com/400x400?text={{ product.name|urlencode }}" alt="{{ product.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category }}</span>
+                            <h3 class="product-title">{{ product.name }}</h3>
+                            <div class="product-rating">
+                                <div class="rating-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                                <span class="rating-count">({{ product.id }})</span>
+                            </div>
+                            <div class="product-price-row">
+                                <div>
+                                    {% if product.discount_percent > 0 %}
+                                    <span class="old-price">{{ product.discounted_price|floatformat:0 }} so'm</span>
+                                    {% endif %}
+                                    <span class="price">{{ product.price|floatformat:0 }} so'm</span>
+                                </div>
+                                <button class="add-cart-btn"><i class="fa-solid fa-cart-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">
+                        Hozircha mahsulotlar mavjud emas.
+                    </p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Promo Banner -->
+        <section class="promo-banner" style="margin-top: 80px;">
+            <div class="promo-content">
+                <h2>Maxsus <span>taklif</span></h2>
+                <p>Barcha maishiy texnikalarda 10% gacha chegirma. Aksiya muddati cheklangan. Shoshiling!</p>
+                <a href="{% url 'mahsulotlar' %}" class="btn btn-accent" style="margin-top: 25px; font-size:1rem; padding:12px 28px;">Batafsil ma'lumot</a>
+            </div>
+        </section>
+    </div>
+</main>
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+                <p style="margin-top: 15px;">O'zbekistondagi eng tezkor va ishonchli maishiy texnika xarid qilish platformasi. Orzuingizdagi texnikani bir zumda xarid qiling!</p>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Kompaniya</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+                    <li><a href="{% url 'mahsulotlar' %}">Do'konlarimiz</a></li>
+                    <li><a href="{% url 'blog' %}">Blog va Yangiliklar</a></li>
+                    <li><a href="#">Bo'sh ish o'rinlari</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Mijozlarga</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+                    <li><a href="#">Yetkazib berish shartlari</a></li>
+                    <li><a href="#">Muddatli to'lov</a></li>
+                    <li><a href="#">Kafolat va qaytarish</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Yangiliklarga obuna</h4>
+                <p>Yangi texnikalar va chegirmalar haqida xabardor bo'ling!</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Emailingiz" required>
+                    <button type="submit"><i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Bir Zumda MChJ. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </div>
+</footer>
+<div id="toast-container" class="toast-container"></div>
+<script src="{% static 'app/js/app.js' %}"></script>
+</body>
+</html>

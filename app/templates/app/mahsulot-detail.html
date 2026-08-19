@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Zumda - Mahsulot detali</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+</head>
+<body>
+<header>
+    <div class="container navbar">
+        <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{% url 'index' %}">Bosh sahifa</a></li>
+            <li><a href="{% url 'mahsulotlar' %}">Mahsulotlar</a></li>
+            <li><a href="{% url 'blog' %}">Blog</a></li>
+            <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+            <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
+            <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
+            <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
+            <a href="{% url 'savatcha' %}" style="position: relative;">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-badge" id="cart-badge-count">0</span>
+            </a>
+            <div class="mobile-toggle" id="mobile-menu-btn"><i class="fa-solid fa-bars-staggered"></i></div>
+        </div>
+    </div>
+</header>
+<main class="page-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'index' %}">Bosh sahifa</a><span>/</span>
+            <a href="{% url 'mahsulotlar' %}">Mahsulotlar</a><span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+        <div class="detail-search-bar">
+            <form method="GET" action="{% url 'mahsulotlar' %}">
+                <div class="shop-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" name="q" placeholder="Mahsulot qidirish..." value="{{ request.GET.q }}">
+                    <button type="submit" class="shop-search-btn" aria-label="Qidirish"><i class="fa-solid fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+        <section class="product-detail-layout product-detail-updated">
+    <div class="card-surface detail-gallery detail-gallery-balanced">
+        <div class="detail-gallery-main">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <img src="https://via.placeholder.com/1000x800?text={{ product.name|urlencode }}" alt="{{ product.name }}">
+            {% endif %}
+        </div>
+        <div class="detail-gallery-extras">
+            <div class="detail-mini-stats">
+                <div class="mini-stat-card">
+                    <span class="mini-stat-label">Kategoriya</span>
+                    <strong>{{ product.category }}</strong>
+                </div>
+                <div class="mini-stat-card">
+                    <span class="mini-stat-label">Narx</span>
+                    <strong>{{ product.price|floatformat:0 }} so'm</strong>
+                </div>
+            </div>
+            <div class="detail-benefits detail-benefits-left">
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div>
+                        <strong>Tez yetkazib berish</strong>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div>
+                        <strong>Rasmiy kafolat</strong>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-arrow-rotate-left"></i></div>
+                    <div>
+                        <strong>14 kun qaytarish</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-surface detail-info detail-info-enhanced">
+        <div class="detail-top-row">
+            <div class="detail-chip-wrap">
+                {% if product.discount_percent > 0 %}
+                <span class="detail-chip sale">CHEGIRMA</span>
+                {% endif %}
+                <span class="detail-chip top">TOP</span>
+            </div>
+            <div class="detail-rating compact">
+                <div class="rating-stars">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                </div>
+                <span class="rating-count">4.5 ({{ product.id }} ta sharh)</span>
+            </div>
+        </div>
+
+        <h1>{{ product.name }}</h1>
+        <p class="detail-short-desc">{{ product.description|truncatewords:30 }}</p>
+
+        <div class="detail-price-panel">
+            {% if product.discount_percent > 0 %}
+            <span class="old-price">{{ product.discounted_price|floatformat:0 }} so'm</span>
+            <div class="detail-price-line">
+                <div class="price">{{ product.price|floatformat:0 }} so'm</div>
+                <span class="discount-pill">-{{ product.discount_percent|floatformat:0 }}%</span>
+            </div>
+            {% else %}
+            <div class="detail-price-line">
+                <div class="price">{{ product.price|floatformat:0 }} so'm</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-attribute-grid">
+            <div class="detail-attribute-card">
+                <span class="attribute-label">KATEGORIYA</span>
+                <strong>{{ product.category }}</strong>
+            </div>
+            <div class="detail-attribute-card">
+                <span class="attribute-label">NARX</span>
+                <strong>{{ product.price|floatformat:0 }} so'm</strong>
+            </div>
+        </div>
+
+        <div class="detail-actions enhanced">
+            <div class="qty-box">
+                <button type="button" aria-label="Kamaytirish">−</button>
+                <input type="text" value="1" aria-label="Miqdor" readonly>
+                <button type="button" aria-label="Ko'paytirish">+</button>
+            </div>
+            <a href="{% url 'savatcha' %}" class="btn detail-cart-btn"><i class="fa-solid fa-cart-shopping"></i> Savatchaga qo'shish</a>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="btn btn-outline detail-buy-now"><i class="fa-regular fa-credit-card"></i> Hozirroq buyurtma berish</a>
+    </div>
+</section>
+
+        <section class="detail-bottom-grid">
+    <article class="card-surface detail-description">
+        <h3>Tavsif</h3>
+        <p>Ushbu sahifa frontend ko‘rinishi uchun tayyorlangan bo‘lib, mahsulot ma’lumotlari hozircha statik tarzda joylashtirilgan. Keyinchalik bu bloklarni backend yoki CMS bilan bog‘lash juda qulay bo‘ladi.</p>
+        <p>iPhone 15 Pro Max modelida kuchli protsessor, yuqori sifatli ekran va professional darajadagi suratga olish imkoniyatlari jamlangan. Premium foydalanuvchilar uchun juda qulay tanlov.</p>
+        <ul class="detail-feature-list">
+            <li><i class="fa-solid fa-check"></i> A17 Pro chip va yuqori unumdorlik</li>
+            <li><i class="fa-solid fa-check"></i> Professional kamera va barqaror video</li>
+            <li><i class="fa-solid fa-check"></i> Premium titanium korpus va zamonaviy dizayn</li>
+        </ul>
+    </article>
+    <aside class="card-surface related-products">
+        <h3>O'xshash mahsulotlar</h3>
+        <div class="product-grid">
+            {% if related_products %}
+                {% for related in related_products %}
+                <div class="product-card">
+                    {% if related.discount_percent > 0 %}
+                    <div class="badge">Chegirma</div>
+                    {% endif %}
+                    <a href="{% url 'mahsulot-detail' related.slug %}" class="product-img">
+                        {% if related.image %}
+                        <img src="{{ related.image.url }}" alt="{{ related.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/800x600?text={{ related.name|urlencode }}" alt="{{ related.name }}">
+                        {% endif %}
+                    </a>
+                    <div class="product-info">
+                        <div class="product-category">{{ related.category }}</div>
+                        <h3 class="product-title"><a href="{% url 'mahsulot-detail' related.slug %}">{{ related.name }}</a></h3>
+                        <div class="product-rating">
+                            <div class="rating-stars">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                        </div>
+                        <div class="product-price-row">
+                            <div class="price-box">
+                                {% if related.discount_percent > 0 %}
+                                <span class="old-price">{{ related.discounted_price|floatformat:0 }} so'm</span>
+                                <span class="price">{{ related.price|floatformat:0 }} so'm</span>
+                                {% else %}
+                                <span class="price">{{ related.price|floatformat:0 }} so'm</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'savatcha' %}" class="add-cart-btn"><i class="fa-solid fa-cart-plus"></i></a>
+                        </div>
+                        <a href="{% url 'mahsulot-detail' related.slug %}" class="btn btn-outline" style="margin-top:14px;width:100%;">Batafsil</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="grid-column: 1/-1; text-align: center; padding: 20px; color: #666;">
+                    O'xshash mahsulotlar mavjud emas.
+                </p>
+            {% endif %}
+        </div>
+    </aside>
+</section>
+    </div>
+</main>
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+                <p style="margin-top: 15px;">O'zbekistondagi eng tezkor va ishonchli maishiy texnika xarid qilish platformasi. Orzuingizdagi texnikani bir zumda xarid qiling!</p>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Kompaniya</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
+                    <li><a href="{% url 'mahsulotlar' %}">Do'konlarimiz</a></li>
+                    <li><a href="{% url 'blog' %}">Blog va Yangiliklar</a></li>
+                    <li><a href="#">Bo'sh ish o'rinlari</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Mijozlarga</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+                    <li><a href="#">Yetkazib berish shartlari</a></li>
+                    <li><a href="#">Muddatli to'lov</a></li>
+                    <li><a href="#">Kafolat va qaytarish</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Yangiliklarga obuna</h4>
+                <p>Yangi texnikalar va chegirmalar haqida xabardor bo'ling!</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Emailingiz" required>
+                    <button type="submit"><i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 Bir Zumda MChJ. Barcha huquqlar himoyalangan.</p></div>
+    </div>
+</footer>
+<div id="toast-container" class="toast-container"></div>
+<script src="{% static 'app/js/app.js' %}"></script>
+</body>
+</html>
