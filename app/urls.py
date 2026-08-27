@@ -18,4 +18,8 @@ urlpatterns = [
     path('reset-password/', views.reset_password, name='reset-password'),
     path('confirm-password/', views.confirm_password, name='confirm-password'),
     path('resend-code/', views.resend_code, name='resend-code'),
+    path('admin-dashboard/', views.admin_dashboard, name='admin-dashboard'),
+    path('admin-dashboard/add-product/', views.admin_add_product, name='admin-add-product'),
+    path('admin-dashboard/edit-product/<int:pk>/', views.admin_edit_product, name='admin-edit-product'),
+    path('admin-dashboard/delete-product/<int:pk>/', views.admin_delete_product, name='admin-delete-product'),
 ]

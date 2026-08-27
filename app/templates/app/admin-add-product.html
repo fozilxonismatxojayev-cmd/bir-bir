@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Zumda - Mahsulot qo'shish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 140px);
+        }
+        .admin-sidebar {
+            width: 250px;
+            background: #1a1a2e;
+            color: #fff;
+            padding: 20px 0;
+        }
+        .admin-sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+        }
+        .admin-sidebar a {
+            display: block;
+            padding: 15px 25px;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .admin-sidebar a:hover, .admin-sidebar a.active {
+            background: #16213e;
+            color: #fff;
+            border-left: 4px solid #e94560;
+        }
+        .admin-content {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        .form-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+        }
+        .form-card h1 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .btn-submit {
+            background: #e94560;
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover {
+            background: #c73e54;
+        }
+        .btn-back {
+            display: inline-block;
+            margin-top: 15px;
+            color: #666;
+            text-decoration: none;
+        }
+        .btn-back:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container navbar">
+        <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{% url 'index' %}">Bosh sahifa</a></li>
+            <li><a href="{% url 'mahsulotlar' %}">Mahsulotlar</a></li>
+            <li><a href="{% url 'admin-dashboard' %}">Admin Panel</a></li>
+            <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="{% url 'logout' %}" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></a>
+        </div>
+    </div>
+</header>
+
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <h2><i class="fa-solid fa-gauge"></i> Admin Panel</h2>
+        <a href="{% url 'admin-dashboard' %}"><i class="fa-solid fa-box"></i> Mahsulotlar</a>
+        <a href="{% url 'index' %}"><i class="fa-solid fa-globe"></i> Saytga qaytish</a>
+        <a href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Chiqish</a>
+    </aside>
+    <main class="admin-content">
+        <div class="form-card">
+            <h1>Yangi mahsulot qo'shish</h1>
+            {% if messages %}
+            <div class="auth-messages" style="margin-bottom: 20px;">
+                {% for message in messages %}
+                <p class="auth-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Mahsulot nomi *</label>
+                    <input type="text" name="name" required placeholder="Masalan: Samsung Galaxy S24">
+                </div>
+                <div class="form-group">
+                    <label>Tavsif *</label>
+                    <textarea name="description" required placeholder="Mahsulot haqida ma'lumot..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Narxi (so'm) *</label>
+                    <input type="number" name="price" required placeholder="Masalan: 15000000">
+                </div>
+                <div class="form-group">
+                    <label>Chegirma foizi</label>
+                    <input type="number" name="discount_percent" value="0" min="0" max="100" placeholder="Masalan: 10">
+                </div>
+                <div class="form-group">
+                    <label>Kategoriya</label>
+                    <select name="category">
+                        <option value="Boshqa">Boshqa</option>
+                        <option value="Telefonlar">Telefonlar</option>
+                        <option value="Noutbuklar">Noutbuklar</option>
+                        <option value="Televizorlar">Televizorlar</option>
+                        <option value="Maishiy texnika">Maishiy texnika</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mahsulot rasmi</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-plus"></i> Qo'shish
+                </button>
+                <a href="{% url 'admin-dashboard' %}" class="btn-back">
+                    <i class="fa-solid fa-arrow-left"></i> Orqaga qaytish
+                </a>
+            </form>
+        </div>
+    </main>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="footer-bottom">
+            <p>&copy; 2026 Bir Zumda MChJ. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

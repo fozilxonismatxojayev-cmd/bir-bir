@@ -20,21 +20,21 @@
             <li><a href="{% url 'biz-haqimizda' %}">Biz haqimizda</a></li>
             <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
         </ul>
-<div class="nav-icons">
-            <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
-            <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
-            {% if request.session.user_id %}
-            <span class="nav-user">Salom, {{ request.session.user_name }}!</span>
-            <a href="{% url 'logout' %}" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></a>
-            {% else %}
-            <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
-            {% endif %}
-            <a href="{% url 'savatcha' %}" style="position: relative;">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span class="cart-badge" id="cart-badge-count">0</span>
-            </a>
-            <div class="mobile-toggle" id="mobile-menu-btn"><i class="fa-solid fa-bars-staggered"></i></div>
-        </div>
+    <div class="nav-icons">
+        <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
+        <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
+        {% if request.session.user_id %}
+        <span class="nav-user">Salom, {{ request.session.user_name }}!</span>
+        <a href="{% url 'logout' %}" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></a>
+        {% else %}
+        <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
+        {% endif %}
+        <a href="{% url 'savatcha' %}" style="position: relative;">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-badge" id="cart-badge-count">0</span>
+        </a>
+        <div class="mobile-toggle" id="mobile-menu-btn"><i class="fa-solid fa-bars-staggered"></i></div>
+    </div>
     </div>
 </header>
 
@@ -43,7 +43,7 @@
         <div class="auth-card">
             <h1>Tizimga kirish</h1>
             <p class="subtitle">Xaridlarni davom ettirish uchun o'z hisobingizga kiring</p>
-{% if messages %}
+            {% if messages %}
             <div class="auth-messages">
                 {% for message in messages %}
                 <p class="auth-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
@@ -52,6 +52,13 @@
             {% endif %}
             <form method="POST">
                 {% csrf_token %}
+                <div class="form-group mb-2">
+                    <label>Rolingizni tanlang</label>
+                    <select name="role" required style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+                        <option value="user">Foydalanuvchi</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
                 <div class="form-group mb-2">
                     <label>Email manzilingiz</label>
                     <input type="email" name="email" value="{{ request.POST.email }}" required placeholder="misol@gmail.com">

@@ -57,6 +57,13 @@
                     <input type="text" name="name" value="{{ request.POST.name }}" required placeholder="To'liq ismingiz">
                 </div>
                 <div class="form-group mb-2">
+                    <label>Rolingizni tanlang</label>
+                    <select name="role" required style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+                        <option value="user">Foydalanuvchi</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group mb-2">
                     <label>Email manzilingiz</label>
                     <input type="email" name="email" value="{{ request.POST.email }}" required placeholder="misol@gmail.com">
                 </div>

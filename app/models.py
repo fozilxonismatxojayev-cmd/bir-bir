@@ -31,8 +31,14 @@ class Products(models.Model):
         ordering = ['-created_at']
 
 class Usermodel(models.Model):
+    ROLE_CHOICES = [
+        ('user', 'User'),
+        ('admin', 'Admin'),
+    ]
     name = models.CharField(max_length=100)
-    email = models.EmailField()
+    email = models.EmailField(unique=True)
+
     password = models.CharField(max_length=100)
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='user')
     email_confirm_code = models.CharField(max_length=6, blank=True, null=True)
     email_confirm_code_expires = models.DateTimeField(blank=True, null=True)

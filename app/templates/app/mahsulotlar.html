@@ -8,6 +8,64 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 50px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+    </style>
 </head>
 <body>
 <header>
@@ -23,7 +81,15 @@
         <div class="nav-icons">
             <a href="#" id="theme-toggle" title="Tungi rejim"><i class="fa-solid fa-moon"></i></a>
             <a href="{% url 'mahsulotlar' %}"><i class="fa-solid fa-search"></i></a>
+            {% if request.session.user_id %}
+            <span class="nav-user">Salom, {{ request.session.user_name }}!</span>
+            {% if request.session.user_role == 'admin' %}
+            <a href="{% url 'admin-dashboard' %}" title="Admin Panel"><i class="fa-solid fa-gauge"></i></a>
+            {% endif %}
+            <a href="{% url 'logout' %}" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></a>
+            {% else %}
             <a href="{% url 'login' %}" title="Shaxsiy kabinet"><i class="fa-regular fa-user"></i></a>
+            {% endif %}
             <a href="{% url 'savatcha' %}" style="position: relative;">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <span class="cart-badge" id="cart-badge-count">0</span>
@@ -33,9 +99,25 @@
     </div>
 </header>
 
+{% if messages %}
+<div class="auth-messages" style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <p class="auth-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}
 <main class="page-section">
     <div class="container">
-        <div class="section-title"><h1>Mahsulotlar</h1><p>Barcha maishiy texnika va elektronika bir joyda</p><div class="line"></div></div>
+        <div class="section-title">
+            <h1>Mahsulotlar</h1>
+            <p>Barcha maishiy texnika va elektronika bir joyda</p>
+            <div class="line"></div>
+            {% if request.session.user_role == 'admin' %}
+            <button id="addProductBtn" style="margin-top: 15px; background: #e94560; color: #fff; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem;">
+                <i class="fa-solid fa-plus"></i> Mahsulot qo'shish
+            </button>
+            {% endif %}
+        </div>
         {% if query %}
         <p style="margin-bottom:16px;color:var(--text-gray);font-weight:500">
             <strong>{{ query }}</strong> uchun topilgan natijalar: {{ products.count }} ta mahsulot
@@ -51,7 +133,6 @@
                     <div class="shop-search"><i class="fa-solid fa-search"></i><input type="text" name="q" placeholder="Model yoki nomini kiriting..." value="{{ query }}"><button type="submit" class="shop-search-btn" aria-label="Qidirish"><i class="fa-solid fa-search"></i></button></div>
                     <div class="shop-sort"><select name="sort" onchange="this.form.submit()"><option value="arzonroq" {% if sort == 'arzonroq' %}selected{% endif %}>Arzonroq</option><option value="qimmatroq" {% if sort == 'qimmatroq' %}selected{% endif %}>Qimmatroq</option><option value="yangiroq" {% if sort == 'yangiroq' %}selected{% endif %}>Yangiroq</option></select></div>
                 </form>
-
 
 <div class="product-grid">
     {% if products %}
@@ -100,7 +181,7 @@
             {% if query %}
             {{ query }} uchun hech qanday mahsulot topilmadi.
             {% else %}
-            Hozircha mahsulotlar mavjud emas. Admin paneldan mahsulot qo'shing.
+            Hozircha mahsulotlar mavjud emas.
             {% endif %}
         </p>
     {% endif %}
@@ -116,6 +197,52 @@
         </div>
     </div>
 </main>
+
+<div id="addProductModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Yangi mahsulot qo'shish</h2>
+            <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <form id="addProductForm" method="POST" action="{% url 'admin-add-product' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Mahsulot nomi *</label>
+                <input type="text" name="name" required placeholder="Masalan: Samsung Galaxy S24" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+            </div>
+            <div class="form-group">
+                <label>Tavsif *</label>
+                <textarea name="description" required placeholder="Mahsulot haqida ma'lumot..." style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem; min-height:100px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Narxi (so'm) *</label>
+                <input type="number" name="price" required placeholder="Masalan: 15000000" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+            </div>
+            <div class="form-group">
+                <label>Chegirma foizi</label>
+                <input type="number" name="discount_percent" value="0" min="0" max="100" placeholder="Masalan: 10" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+            </div>
+            <div class="form-group">
+                <label>Kategoriya</label>
+                <select name="category" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+                    <option value="Boshqa">Boshqa</option>
+                    <option value="Telefonlar">Telefonlar</option>
+                    <option value="Noutbuklar">Noutbuklar</option>
+                    <option value="Televizorlar">Televizorlar</option>
+                    <option value="Maishiy texnika">Maishiy texnika</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Mahsulot rasmi</label>
+                <input type="file" name="image" accept="image/*" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; font-size:1.1rem;">
+                <i class="fa-solid fa-plus"></i> Qo'shish
+            </button>
+        </form>
+    </div>
+</div>
+
 <footer>
     <div class="container">
         <div class="footer-grid">
@@ -163,5 +290,36 @@
 </footer>
 <div id="toast-container" class="toast-container"></div>
 <script src="{% static 'app/js/app.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('addProductModal');
+    const addBtn = document.getElementById('addProductBtn');
+    const closeBtn = document.getElementById('closeModal');
+    const form = document.getElementById('addProductForm');
+
+    if (addBtn && modal) {
+        addBtn.addEventListener('click', function() {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+    }
+
+    if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+});
+</script>
 </body>
 </html>

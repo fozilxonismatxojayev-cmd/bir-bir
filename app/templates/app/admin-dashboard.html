@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Zumda - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 140px);
+        }
+        .admin-sidebar {
+            width: 250px;
+            background: #1a1a2e;
+            color: #fff;
+            padding: 20px 0;
+        }
+        .admin-sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+        }
+        .admin-sidebar a {
+            display: block;
+            padding: 15px 25px;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .admin-sidebar a:hover, .admin-sidebar a.active {
+            background: #16213e;
+            color: #fff;
+            border-left: 4px solid #e94560;
+        }
+        .admin-content {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .admin-header h1 {
+            margin: 0;
+            color: #333;
+        }
+        .btn-add {
+            background: #e94560;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            background: #c73e54;
+            transform: translateY(-2px);
+        }
+        .products-table {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .products-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .products-table th, .products-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .products-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        .products-table tr:hover {
+            background: #f8f9fa;
+        }
+        .btn-edit, .btn-delete {
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-right: 5px;
+            display: inline-block;
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: #fff;
+        }
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container navbar">
+        <a href="{% url 'index' %}" class="logo"><i class="fa-solid fa-bolt"></i> Bir Zumda</a>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{% url 'index' %}">Bosh sahifa</a></li>
+            <li><a href="{% url 'mahsulotlar' %}">Mahsulotlar</a></li>
+            <li><a href="{% url 'admin-dashboard' %}">Admin Panel</a></li>
+            <li><a href="{% url 'aloqa' %}">Aloqa</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="{% url 'logout' %}" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></a>
+        </div>
+    </div>
+</header>
+
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <h2><i class="fa-solid fa-gauge"></i> Admin Panel</h2>
+        <a href="{% url 'admin-dashboard' %}" class="active"><i class="fa-solid fa-box"></i> Mahsulotlar</a>
+        <a href="{% url 'index' %}"><i class="fa-solid fa-globe"></i> Saytga qaytish</a>
+        <a href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Chiqish</a>
+    </aside>
+    <main class="admin-content">
+        <div class="admin-header">
+            <h1>Mahsulotlar ro'yxati</h1>
+            <a href="{% url 'admin-add-product' %}" class="btn-add">
+                <i class="fa-solid fa-plus"></i> Mahsulot qo'shish
+            </a>
+        </div>
+        {% if messages %}
+        <div class="auth-messages" style="margin-bottom: 20px;">
+            {% for message in messages %}
+            <p class="auth-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="products-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rasm</th>
+                        <th>Nomi</th>
+                        <th>Kategoriya</th>
+                        <th>Narxi</th>
+                        <th>Chegirma</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                            {% else %}
+                            <div class="product-image" style="background: #ddd; display: flex; align-items: center; justify-content: center; color: #999;">
+                                <i class="fa-solid fa-image"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>{{ product.price }} so'm</td>
+                        <td>%{{ product.discount_percent }}</td>
+                        <td>
+                            <a href="{% url 'admin-edit-product' product.pk %}" class="btn-edit">
+                                <i class="fa-solid fa-edit"></i> Tahrirlash
+                            </a>
+                            <a href="{% url 'admin-delete-product' product.pk %}" class="btn-delete" onclick="return confirm('Mahsulotni o\'chirishni tasdiqlaysizmi?')">
+                                <i class="fa-solid fa-trash"></i> O'chirish
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                            Hozircha mahsulotlar yo'q
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="footer-bottom">
+            <p>&copy; 2026 Bir Zumda MChJ. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

@@ -45,30 +45,32 @@ def login_view(request):
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
-        try:
-            user = Usermodel.objects.get(email=email)
-            if not check_password(password, user.password):
-                raise Usermodel.DoesNotExist
-            code = generate_confirm_code()
-            user.email_confirm_code = code
-            user.email_confirm_code_expires = timezone.now() + timedelta(minutes=10)
-            user.save()
-            try:
-                send_mail(
-                    'Tasdiqlash kodi',
-                    f'Sizning tasdiqlash kodingiz: {code}',
-                    'sendersender227@gmail.com',
-                    [user.email],
-                    fail_silently=False,
-                )
-            except Exception as e:
-                print(f"Email yuborishda xatolik: {e}")
-            request.session['pending_user_id'] = user.id
-            request.session['post_confirm_redirect'] = 'index'
-            messages.success(request, f'Tasdiqlash kodi {user.email} manziliga yuborildi.')
-            return redirect('confirm-password')
-        except Usermodel.DoesNotExist:
+        role = request.POST.get('role', 'user')
+        user = Usermodel.objects.filter(email=email).first()
+        if not user or not check_password(password, user.password):
             messages.error(request, 'Email yoki parol noto\'g\'ri.')
+            return redirect('login')
+        if user.role != role:
+            messages.error(request, 'Siz bu rol bilan tizimga kira olmaysiz.')
+            return redirect('login')
+        code = generate_confirm_code()
+        user.email_confirm_code = code
+        user.email_confirm_code_expires = timezone.now() + timedelta(minutes=10)
+        user.save()
+        try:
+            send_mail(
+                'Tasdiqlash kodi',
+                f'Sizning tasdiqlash kodingiz: {code}',
+                'sendersender227@gmail.com',
+                [user.email],
+                fail_silently=False,
+            )
+        except Exception as e:
+            print(f"Email yuborishda xatolik: {e}")
+        request.session['pending_user_id'] = user.id
+        request.session['post_confirm_redirect'] = 'admin-dashboard' if role == 'admin' else 'index'
+        messages.success(request, f'Tasdiqlash kodi {user.email} manziliga yuborildi.')
+        return redirect('confirm-password')
     return render(request, 'app/login.html')
 
 def register(request):
@@ -82,8 +84,11 @@ def register(request):
             messages.error(request, 'Barcha maydonlarni to\'ldiring.')
         elif password != password2:
             messages.error(request, 'Parollar bir-biriga mos kelmadi.')
+        elif Usermodel.objects.filter(email=email).exists():
+            messages.error(request, 'Bu email bilan allaqachon ro\'yxatdan o\'tgan foydalanuvchi mavjud.')
         else:
-            user = Usermodel.objects.create(name=name, email=email, password=make_password(password))
+            role = request.POST.get('role', 'user')
+            user = Usermodel.objects.create(name=name, email=email, password=make_password(password), role=role)
             code = generate_confirm_code()
             user.email_confirm_code = code
             user.email_confirm_code_expires = timezone.now() + timedelta(minutes=10)
@@ -132,8 +137,11 @@ def forgot_password(request):
         if not email:
             messages.error(request, 'Email manzilini kiriting.')
             return redirect('forgot-password')
-        try:
-            user = Usermodel.objects.get(email=email)
+        user = Usermodel.objects.filter(email=email).first()
+        if not user:
+            messages.error(request, 'Bu email bilan ro\'yxatdan o\'tgan foydalanuvchi topilmadi.')
+            return redirect('forgot-password')
+        else:
             code = generate_confirm_code()
             user.email_confirm_code = code
             user.email_confirm_code_expires = timezone.now() + timedelta(minutes=10)
@@ -154,8 +162,6 @@ def forgot_password(request):
             request.session['post_confirm_redirect'] = 'reset-password'
             messages.success(request, f'Tiklash kodi {user.email} manziliga yuborildi.')
             return redirect('confirm-password')
-        except Usermodel.DoesNotExist:
-            messages.error(request, 'Bu email bilan foydalanuvchi topilmadi.')
     return render(request, 'app/forgot-password.html')
 
 def reset_password(request):
@@ -219,16 +225,83 @@ def confirm_password(request):
             else:
                 request.session['user_id'] = user.id
                 request.session['user_name'] = user.name
+                request.session['user_role'] = user.role
                 request.session.pop('pending_user_id', None)
                 user.email_confirm_code = None
                 user.email_confirm_code_expires = None
                 user.save()
                 messages.success(request, 'Hisobingiz muvaffaqiyatli tasdiqlandi!')
+                if redirect_target == 'admin-dashboard':
+                    return redirect('admin-dashboard')
                 return redirect(redirect_target)
         except Usermodel.DoesNotExist:
             messages.error(request, 'Foydalanuvchi topilmadi.')
             return redirect('login')
     return render(request, 'app/confirm-password.html', context)
+
+def admin_dashboard(request):
+    user_role = request.session.get('user_role')
+    if user_role != 'admin':
+        messages.error(request, 'Sizda bu sahifaga kirish huquqi yo\'q.')
+        return redirect('index')
+    products = Products.objects.all()
+    return render(request, 'app/admin-dashboard.html', {'products': products})
+
+def admin_add_product(request):
+    user_role = request.session.get('user_role')
+    if user_role != 'admin':
+        messages.error(request, 'Sizda bu sahifaga kirish huquqi yo\'q.')
+        return redirect('index')
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        price = request.POST.get('price')
+        discount_percent = request.POST.get('discount_percent', 0)
+        category = request.POST.get('category', 'Boshqa')
+        image = request.FILES.get('image')
+        if not name or not description or not price:
+            messages.error(request, 'Barcha majburiy maydonlarni to\'ldiring.')
+        else:
+            product = Products.objects.create(
+                name=name,
+                description=description,
+                price=price,
+                discount_percent=discount_percent,
+                category=category,
+                image=image,
+            )
+            messages.success(request, 'Mahsulot muvaffaqiyatli qo\'shildi!')
+            return redirect('mahsulotlar')
+    return render(request, 'app/admin-add-product.html')
+
+def admin_edit_product(request, pk):
+    user_role = request.session.get('user_role')
+    if user_role != 'admin':
+        messages.error(request, 'Sizda bu sahifaga kirish huquqi yo\'q.')
+        return redirect('index')
+    product = get_object_or_404(Products, pk=pk)
+    if request.method == 'POST':
+        product.name = request.POST.get('name')
+        product.description = request.POST.get('description')
+        product.price = request.POST.get('price')
+        product.discount_percent = request.POST.get('discount_percent', 0)
+        product.category = request.POST.get('category', 'Boshqa')
+        if request.FILES.get('image'):
+            product.image = request.FILES.get('image')
+        product.save()
+        messages.success(request, 'Mahsulot muvaffaqiyatli yangilandi!')
+        return redirect('admin-dashboard')
+    return render(request, 'app/admin-edit-product.html', {'product': product})
+
+def admin_delete_product(request, pk):
+    user_role = request.session.get('user_role')
+    if user_role != 'admin':
+        messages.error(request, 'Sizda bu sahifaga kirish huquqi yo\'q.')
+        return redirect('index')
+    product = get_object_or_404(Products, pk=pk)
+    product.delete()
+    messages.success(request, 'Mahsulot o\'chirildi.')
+    return redirect('admin-dashboard')
 
 def resend_code(request):
     pending_user_id = request.session.get('pending_user_id')
